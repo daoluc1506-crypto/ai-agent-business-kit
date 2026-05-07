@@ -12,5 +12,4 @@ Follow the full process defined in that command file:
 2. Read `agents/04-deliver-agent.md` for the agent system prompt
 3. Read `skills/payment-embed/SKILL.md` for the skill instructions
 4. Read relevant files in `skills/payment-embed/references/`
-5. Use templates from `skills/payment-embed/templates/` if available
-6. Execute the command and deliver the output
+5. Execute the command and deliver the output

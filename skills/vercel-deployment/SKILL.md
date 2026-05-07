@@ -243,51 +243,12 @@ See `templates/vercel-config.json` for full example
 
 ## Custom Domain Setup
 
-### Step 1: Add Domain in Vercel Dashboard
+Quick summary:
+1. Vercel Dashboard → Project → Settings → Domains → Add `example.com`
+2. In your registrar, add `A @ 76.76.21.21` (apex) and `CNAME www cname.vercel-dns.com` (subdomain)
+3. Wait 5 min – 24 h for DNS propagation; SSL is issued automatically
 
-1. Go to https://vercel.com/dashboard
-2. Select your project
-3. Click "Settings" → "Domains"
-4. Enter your domain name: `example.com`
-5. Click "Add"
-
-### Step 2: Configure DNS Records
-
-**Option A: Apex Domain (example.com)**
-
-Add A record in your domain registrar:
-
-| Type | Name | Value | TTL |
-|------|------|-------|-----|
-| A | @ | 76.76.21.21 | 3600 |
-
-**Option B: Subdomain (www.example.com)**
-
-Add CNAME record:
-
-| Type | Name | Value | TTL |
-|------|------|-------|-----|
-| CNAME | www | cname.vercel-dns.com | 3600 |
-
-**Best Practice: Setup Both**
-
-```
-A      @     76.76.21.21
-CNAME  www   cname.vercel-dns.com
-```
-
-### Step 3: Verify Domain
-
-1. Wait 5-10 minutes for DNS propagation
-2. Vercel automatically detects changes
-3. SSL certificate issued automatically (5-60 minutes)
-4. Green lock icon appears when ready
-
-### DNS Propagation Time
-- **Minimum:** 5 minutes
-- **Average:** 1-4 hours
-- **Maximum:** 24-48 hours
-- Check status: https://dnschecker.org
+For step-by-step DNS setup, registrar-specific paths, nameserver alternative, SSL troubleshooting, and DNS verification commands, see [custom-domain-and-dns-setup.md](references/custom-domain-and-dns-setup.md).
 
 ## Environment Variables
 
@@ -324,111 +285,15 @@ CNAME  www   cname.vercel-dns.com
 - Rotate keys regularly
 - Document required variables in README
 
-## Troubleshooting
+## Troubleshooting and Quality Checklist
 
-### Error: "404 Not Found"
+Most common errors:
+- **404 Not Found** → main file must be named exactly `index.html`
+- **Build Failed** → static sites need empty Build Command and Output Directory `.`
+- **Images Not Loading** → use relative paths (`./assets/...`), case-sensitive on Linux
+- **Site loads locally but not on Vercel** → file paths must match case exactly
 
-**Cause:** Missing `index.html` file
-**Fix:** Ensure main file is named exactly `index.html`
-
-```bash
-# Check file name
-ls
-# Should show: index.html (not Index.html or home.html)
-```
-
-### Error: "Build Failed"
-
-**Cause:** Build command configured for static HTML
-**Fix:** Remove build settings
-
-1. Go to Project Settings → General
-2. Build Command: Leave empty
-3. Output Directory: `.`
-4. Install Command: Leave empty
-
-### Error: "DNS Not Propagating"
-
-**Cause:** DNS changes take time
-**Fix:** Wait and verify
-
-- Wait 24-48 hours maximum
-- Check https://dnschecker.org
-- Verify DNS records match Vercel requirements
-- Contact domain registrar support if stuck
-
-### Error: "Images Not Loading"
-
-**Cause:** Incorrect file paths
-**Fix:** Use relative paths
-
-```html
-<!-- ❌ Wrong -->
-<img src="/Users/admin/project/image.jpg">
-<img src="C:\project\image.jpg">
-
-<!-- ✅ Correct -->
-<img src="./assets/images/hero.jpg">
-<img src="assets/images/hero.jpg">
-```
-
-### Error: "Site Loads Locally But Not on Vercel"
-
-**Cause:** Case-sensitive file paths
-**Fix:** Match exact file names
-
-```html
-<!-- Local (Windows): Works with any case -->
-<img src="Assets/Images/Hero.jpg">
-
-<!-- Vercel (Linux): Case-sensitive -->
-<img src="assets/images/hero.jpg">
-```
-
-### Check Deployment Logs
-
-```bash
-# View recent deployment logs
-vercel logs
-
-# View specific deployment
-vercel logs [deployment-url]
-```
-
-## Quality Checklist
-
-### Pre-Deployment
-- [ ] `index.html` exists in root directory
-- [ ] All file paths use relative URLs
-- [ ] File names use lowercase and hyphens
-- [ ] Images compressed (< 500KB each)
-- [ ] No hardcoded localhost URLs
-- [ ] External scripts use HTTPS
-- [ ] Meta tags present (title, description, og:image)
-
-### Post-Deployment
-- [ ] Site loads at .vercel.app URL
-- [ ] Mobile responsive (test on phone)
-- [ ] All internal links working
-- [ ] All images loading correctly
-- [ ] Forms submit correctly
-- [ ] Payment buttons functional
-- [ ] SSL certificate active (green lock icon)
-- [ ] Custom domain connected (if applicable)
-
-### Performance
-- [ ] Page load time < 3 seconds
-- [ ] Lighthouse score > 90
-- [ ] No console errors in browser DevTools
-
-### Testing Commands
-```bash
-# Check SSL certificate
-curl -I https://your-site.vercel.app
-
-# Test page load time
-curl -o /dev/null -s -w '%{time_total}\n' https://your-site.vercel.app
-```
+For full error catalog, diagnostic commands, pre/post-deployment checklist, and performance targets, see [deployment-troubleshooting.md](references/deployment-troubleshooting.md).
 
 ## Common Use Cases
 
@@ -533,7 +398,12 @@ Example:
 </form>
 ```
 
-## Reference Links
+## Reference Files
+
+- **[custom-domain-and-dns-setup.md](references/custom-domain-and-dns-setup.md)**: Step-by-step DNS configuration, registrar-specific paths, nameserver approach, SSL troubleshooting, and DNS verification commands
+- **[deployment-troubleshooting.md](references/deployment-troubleshooting.md)**: Full error catalog, diagnostic commands, pre/post-deployment checklist, and performance targets
+
+## External Links
 
 - Official Docs: https://vercel.com/docs
 - CLI Reference: https://vercel.com/docs/cli
